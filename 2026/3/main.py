@@ -1,6 +1,44 @@
 #!/usr/bin/env python3
 
 import sys
+import itertools
+
+def enumerate_trees(image):
+    rows, cols = len(image), len(image[0])
+
+    trees = []
+    for r in range(rows):
+        for c in range(cols):
+            if image[r][c] == '#':
+                trees.append( (r, c) )
+
+    return trees
+
+def are_points_square(a, b, c, d):
+    points = set( [a, b, c, d] )
+    lengths = set()
+    for (i, j) in itertools.combinations(points, 2):
+        x1, y1 = i
+        x2, y2 = j
+
+        # avoid sqrt as it's not necessary when comparing
+        distance = (x2-x1)**2 + (y2-y1)**2
+
+        if distance not in lengths:
+            if len(lengths) == 2:
+                return False
+            lengths.add(distance)
+
+    return len(lengths) == 2
+
+def check_combinations(trees):
+    squares = 0
+
+    for (a, b, c, d) in itertools.combinations(trees, 4):
+        if are_points_square(a, b, c, d):
+            squares += 1
+
+    return squares
 
 def print_square(image, point, vector):
     rows, cols = len(image), len(image[0])
@@ -77,10 +115,10 @@ for r in range(rows):
             lines[r][c] = False
 '''
 
+'''
 squares = 0
 
 # part 1
-'''
 for s in range(1, side_max + 1):
     for r in range(rows - s):
         for c in range(cols - s):
@@ -88,7 +126,6 @@ for s in range(1, side_max + 1):
             #print(f"check_square({r}, {c}, {s}) = {sq}")
             if sq:
                 squares += 1
-'''
 
 # part 2
 for r in range(rows):
@@ -98,3 +135,8 @@ for r in range(rows):
         squares += sq
 
 print(squares)
+'''
+
+trees = enumerate_trees(lines)
+sq2 = check_combinations(trees)
+print(sq2)
